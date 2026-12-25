@@ -12,7 +12,11 @@ The workspace is organized into modular directories to cleanly decouple:
 1. **Shared Volumetric Data** (`data/`),
 2. **Academic Documents & Presentations** (`documents/`),
 3. **Machine Learning & Geometry Research** (`projects/m3-m2-experiments/` and `projects/m3-m2-rebuild/`),
-4. **Clinical Decision Support Web App** (`projects/m3-m2-cdss-app/`).
+4. **Clinical Decision Support & Doctor Review Apps** (`projects/m3-m2-cdss-app/` and `projects/m3-m2-doctor-review/`),
+5. **Researcher Documentation Site** (`docs/index.html` $\rightarrow$ `https://docs.mycbct.web.id`).
+
+> [!IMPORTANT]
+> **Always read [`CURRENT_STATE.md`](CURRENT_STATE.md) at the start of a session** for the live research snapshot (Paper vs TA track separation, verified cohort numbers 287/703/720, 70:15:15 benchmark results, Kaggle/HF/Lenovo server state, and open backlog).
 
 ---
 
@@ -22,7 +26,7 @@ When starting in a fresh environment or cloning this workspace to another machin
 
 ### Step 1: Clone Repository with Submodules
 ```bash
-git clone --recurse-submodules git@github.com:Reza1290/ta3.git
+git clone --recurse-submodules https://github.com/Reza1290/ta3.git
 cd ta3
 ```
 
@@ -41,7 +45,7 @@ New-Item -ItemType Junction -Path "projects\m3-m2-cdss-app\data" -Target "$wsRoo
 New-Item -ItemType Junction -Path "projects\m3-m2-cdss-app\weights" -Target "$wsRoot\weights"
 New-Item -ItemType Junction -Path "projects\m3-m2-cdss-app\src" -Target "$wsRoot\projects\m3-m2-experiments\src"
 ```
-*(Alternatively, simply run `.\setup_workspace.ps1` at the root).*
+*(Alternatively, simply run `.\setup_workspace.ps1` on Windows or `bash setup_linux.sh` on Linux/macOS at the root).*
 
 ---
 
