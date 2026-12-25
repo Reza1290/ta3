@@ -247,6 +247,7 @@
       <div class="nav-label">Panduan</div>
       <nav>
         <a href="#ringkasan" class="active">Ringkasan Penelitian</a>
+        <a href="#pipeline">Alur Pipeline</a>
         <a href="#kaggle-state">Isi Kode Kaggle &amp; State</a>
         <a href="#setup">Pindah ke Device Lain</a>
         <a href="#training">Training &amp; Evaluasi</a>
@@ -283,6 +284,50 @@
         </table>
         <div class="callout">
           <strong>Tidak perlu download 36 GB data 3D mentah:</strong> Potongan gambar 2D (<code>.npy</code>) dan tabel label sudah ikut tersimpan di Git, sehingga bisa langsung training di komputer baru.
+        </div>
+      </section>
+
+      <section id="pipeline">
+        <h2>Alur Pipeline End-to-End</h2>
+        <p>Gambaran alur pemrosesan dari input volume CBCT 3D hingga hasil klasifikasi dan validasi klinis:</p>
+        <div style="overflow-x:auto; margin: 12px 0 16px;">
+          <svg viewBox="0 0 760 190" width="100%" style="max-width:760px; display:block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#656d76"/>
+              </marker>
+            </defs>
+            <!-- Box 1 -->
+            <rect x="6" y="24" width="132" height="64" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+            <text x="72" y="50" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">1. Input CBCT 3D</text>
+            <text x="72" y="68" text-anchor="middle" font-size="10.5" fill="#656d76">ToothFairy2 (287 pasien)</text>
+            <line x1="138" y1="56" x2="162" y2="56" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Box 2 -->
+            <rect x="164" y="24" width="136" height="64" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+            <text x="232" y="50" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">2. Mask FDI M2–M3</text>
+            <text x="232" y="68" text-anchor="middle" font-size="10.5" fill="#656d76">17–18, 27–28, 37–38, 47–48</text>
+            <line x1="300" y1="56" x2="324" y2="56" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Box 3 -->
+            <rect x="326" y="24" width="142" height="64" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+            <text x="397" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#0969da">3. Crop ROI 224×224</text>
+            <text x="397" y="65" text-anchor="middle" font-size="10.5" fill="#1f2328">Model B (KD-Tree D_min)</text>
+            <text x="397" y="79" text-anchor="middle" font-size="10.5" fill="#656d76">vs Model A (Visual)</text>
+            <line x1="468" y1="56" x2="492" y2="56" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Box 4 -->
+            <rect x="494" y="24" width="138" height="64" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+            <text x="563" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#0969da">4. ViT Ensemble</text>
+            <text x="563" y="65" text-anchor="middle" font-size="10.5" fill="#1f2328">Contact vs Independent</text>
+            <text x="563" y="79" text-anchor="middle" font-size="10.5" fill="#656d76">+ Triage Gate (&tau; = 0.70)</text>
+            <line x1="563" y1="88" x2="563" y2="114" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Box 5 (Downstream) -->
+            <rect x="326" y="116" width="424" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="4 3"/>
+            <text x="538" y="138" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">5. Klasifikasi Lanjutan &amp; Validasi Klinis</text>
+            <text x="538" y="156" text-anchor="middle" font-size="10.5" fill="#656d76">Stage 2 CEJ 4-Kelas (TA Prototype) &bull; Angulasi &amp; Kedalaman (Planned) &bull; Review Dokter (mycbct.web.id)</text>
+          </svg>
         </div>
       </section>
 
@@ -412,6 +457,9 @@ python -m src.training.evaluate_ensemble_binary --roi model_a --train-ratio 0.70
             <tr><td><strong>Total</strong></td><td><strong>287 pasien</strong></td><td><strong>703 ROI</strong></td></tr>
           </tbody>
         </table>
+        <div class="callout">
+          <strong>Klarifikasi Angka Dataset:</strong> Jumlah pasien unik pada dataset adalah <strong>287 pasien</strong> (<code>201 + 43 + 43 = 287</code>, bukan 283). Total pasangan di master manifest &amp; web validasi (<code>mycbct.web.id</code>) adalah <strong>720 ROI</strong> (termasuk 17 kasus resorpsi), sedangkan kohort biner untuk paper menggunakan <strong>703 ROI</strong> (tanpa 17 kasus resorpsi).
+        </div>
       </section>
 
       <section id="aset">
