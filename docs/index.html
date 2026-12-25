@@ -246,7 +246,8 @@
     <aside>
       <div class="nav-label">Panduan</div>
       <nav>
-        <a href="#ringkasan" class="active">Ringkasan Riset</a>
+        <a href="#ringkasan" class="active">Ringkasan Penelitian</a>
+        <a href="#kaggle-state">Isi Kode Kaggle &amp; State</a>
         <a href="#setup">Pindah ke Device Lain</a>
         <a href="#training">Training &amp; Evaluasi</a>
         <a href="#file-map">Peta Modifikasi Kode</a>
@@ -261,15 +262,52 @@
       <p class="lead">Panduan praktis untuk clone, pindah device, otak-atik kode, dan menjalankan ulang eksperimen klasifikasi kontak molar ketiga–kedua (<strong>Contact</strong> vs <strong>Independent</strong>).</p>
 
       <section id="ringkasan">
-        <h2>Ringkasan Riset</h2>
-        <p>Fokus paper membandingkan dua metode pemilihan irisan sagital ROI pada citra CBCT menggunakan ViT Ensemble (<em>Swin-S+MHA, Swin-Small, ViT-B/16</em>) dan Clinical Triage Gate (<code>&tau; = 0.70</code>):</p>
+        <h2>Ringkasan Penelitian</h2>
+        <p>Penelitian ini dibagi menjadi 2 jalur yang dipisahkan secara tegas:</p>
         <ul>
-          <li><strong>Model B (KD-Tree):</strong> Menentukan irisan sagital secara otomatis dari jarak permukaan 3D terdekat (<code>D_min</code>).</li>
-          <li><strong>Model A (Visual):</strong> Menentukan irisan dari rentang lateral gigi tanpa rumus KD-Tree.</li>
-          <li><strong>Kelas Target:</strong> <code>Contact</code> (mahkota M3 menempel/menekan M2) vs <code>Independent</code> (celah ligamen periodontal utuh).</li>
+          <li><strong>Jalur Paper (Fokus Saat Ini):</strong> Klasifikasi biner <code>Contact</code> vs <code>Independent</code> untuk menguji apakah pemotongan ROI otomatis berbasis jarak permukaan 3D (<strong>Model B — cKDTree <code>D_min</code></strong>) lebih unggul dibanding inspeksi rentang lateral tanpa KD-Tree (<strong>Model A — Visual</strong>), menggunakan ViT Ensemble (<em>Swin-S+MHA, Swin-Small, ViT-B/16</em>) dan Clinical Triage Gate (<code>&tau; = 0.70</code>).</li>
+          <li><strong>Jalur Tugas Akhir / TA (Prototype Lanjutan):</strong> Menambahkan Stage 2 klasifikasi tingkat kontak servikal <strong>4-kelas CEJ</strong> (<code>Independent</code>, <code>Above_CEJ</code>, <code>At_CEJ</code>, <code>Below_CEJ</code>) serta aplikasi web validasi dokter di <code>mycbct.web.id</code>.</li>
         </ul>
+
+        <h3>Hasil Benchmark Terbaru (Test Set 70:15:15, N = 102 ROI)</h3>
+        <table>
+          <thead>
+            <tr><th>Metrik Evaluasi</th><th>Model B (KD-Tree)</th><th>Model A (Visual)</th><th>Selisih</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Accuracy</td><td><strong>70.59%</strong> (72/102)</td><td>64.71% (66/102)</td><td><strong>+5.88%</strong></td></tr>
+            <tr><td>Macro-F1</td><td><strong>70.58%</strong></td><td>64.03%</td><td><strong>+6.55%</strong></td></tr>
+            <tr><td>Macro-AUC</td><td><strong>80.77%</strong></td><td>72.77%</td><td><strong>+8.00%</strong></td></tr>
+            <tr><td>Triage Selective Acc (<code>&tau; &ge; 0.70</code>)</td><td><strong>81.97%</strong> (61 kasus)</td><td>73.33% (60 kasus)</td><td><strong>+8.64%</strong></td></tr>
+          </tbody>
+        </table>
         <div class="callout">
           <strong>Tidak perlu download 36 GB data 3D mentah:</strong> Potongan gambar 2D (<code>.npy</code>) dan tabel label sudah ikut tersimpan di Git, sehingga bisa langsung training di komputer baru.
+        </div>
+      </section>
+
+      <section id="kaggle-state">
+        <h2>Current State &amp; Isi Kode di Kaggle</h2>
+        <p>Notebook Kaggle <code>reza1290/m3-m2-paper-reproduction</code> (status: <code>COMPLETE</code>, GPU Tesla T4, bebas CEJ &amp; bebas teks <em>Multimodal AI</em>) berisi <strong>10 bagian</strong> berurutan:</p>
+        <table>
+          <thead>
+            <tr><th>Section</th><th>Proses yang Dijalankan di Notebook Kaggle</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Environment</strong></td><td>Kunci random seed (<code>SEED = 42</code>) dan verifikasi CUDA / GPU Tesla T4.</td></tr>
+            <tr><td><strong>2. Workspace &amp; Mount</strong></td><td>Clone <code>m3-m2-experiments</code> via HTTPS, install <code>timm</code>/<code>scikit-learn</code>, lalu symlink ke dataset Kaggle <code>reza1290/m3-m2-cbct-crops</code>.</td></tr>
+            <tr><td><strong>3. Distribusi Biner</strong></td><td>Baca <code>dataset_4class_manifest.csv</code> dan <code>patient_splits_seed42.json</code>, lalu memetakan seluruh sampel ke biner <code>Contact</code> vs <code>Independent</code>.</td></tr>
+            <tr><td><strong>4. Ablasi Model A vs B</strong></td><td>Audit selisih irisan sagital (<code>Mean &Delta;X = 3.58 &plusmn; 2.91</code> irisan / ~1.07 mm) dan cakupan anatomi DTAC (Model B 100%, Model A 99.9%).</td></tr>
+            <tr><td><strong>5. Inspeksi Visual</strong></td><td>Menampilkan perbandingan crop 224&times;224 Model B (atas) vs Model A (bawah) pada 4 kasus benchmark.</td></tr>
+            <tr><td><strong>6. Arsitektur Ensemble</strong></td><td>Inisialisasi 3 backbone 2-kelas (<code>swin_s_mha</code>, <code>swin_small</code>, <code>vit_base_16</code>) dengan soft-voting berbobot (<code>1.0, 0.9, 0.8</code>).</td></tr>
+            <tr><td><strong>7. GPU Training Loop</strong></td><td>Demo training PyTorch 3 epoch pada data latih pasien menggunakan <code>AdamW</code> dan <code>CrossEntropyLoss</code>.</td></tr>
+            <tr><td><strong>8. Restore Bobot Beku</strong></td><td>Unduh 3 checkpoint beku (<code>swin_small_binary_best.pth</code>, <code>swin_s_mha_binary_best.pth</code>, <code>vit_base_binary_best.pth</code>) dari Hugging Face Hub.</td></tr>
+            <tr><td><strong>9. Clinical Triage Gate</strong></td><td>Simulasi ambang kepercayaan <code>&tau; = 0.70</code> untuk memisahkan keputusan otonom vs review dokter.</td></tr>
+            <tr><td><strong>10. Metrics &amp; Audit</strong></td><td>Plot Confusion Matrix biner, <code>classification_report</code>, dan tabel audit 4-tier paper.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>Catatan Sinkronisasi State Saat Ini:</strong> Versi notebook yang ter-push di Kaggle saat ini <strong>masih memakai split <code>80:10:10</code></strong> (dari <code>patient_splits_seed42.json</code>, evaluasi pada 63 sampel validasi). Sementara skrip CLI terbaru di GitHub (<code>train_ensemble_binary.py</code> &amp; <code>evaluate_ensemble_binary.py</code>) sudah mendukung split <strong><code>70:15:15</code></strong> (493 train / 108 val / 102 test) dan perbandingan langsung <code>--roi model_b</code> vs <code>--roi model_a</code>.
         </div>
       </section>
 
