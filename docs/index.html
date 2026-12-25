@@ -252,6 +252,7 @@
         <a href="#file-map">Peta Modifikasi Kode</a>
         <a href="#dataset">Angka Kohort (703 ROI)</a>
         <a href="#aset">Lokasi Aset Cloud</a>
+        <a href="#ai-agents">Setup via AI Agent</a>
       </nav>
     </aside>
 
@@ -389,6 +390,24 @@ python -m src.training.evaluate_ensemble_binary --roi model_a --train-ratio 0.70
             <tr><td>Hugging Face</td><td><code>Reza1290/m3-m2-vit-ensemble-weights</code></td><td>Private — Bobot model terlatih (<code>.pth</code>)</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section id="ai-agents">
+        <h2>Setup &amp; Training Pakai AI Agent (Antigravity / Claude Code)</h2>
+        <p>Repository ini sudah dilengkapi file instruksi <code>AGENTS.md</code> di root dan di <code>projects/m3-m2-experiments/</code>. Anda cukup buka folder workspace di <strong>Antigravity</strong> atau <strong>Claude Code</strong>, lalu tempel prompt berikut agar AI yang mengerjakan setup dan eksperimennya:</p>
+
+        <h3>1. Prompt Setup Otomatis di Device Baru</h3>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">Copy</button>Clone https://github.com/Reza1290/ta3.git dengan --recurse-submodules, jalankan setup_workspace.ps1 (Windows) atau setup_linux.sh (Linux/Mac) untuk link data 2D crops (lewati download 36 GB ToothFairy2), install requirements.txt ke venv, lalu jalankan pytest tests -v di projects/m3-m2-experiments.</div>
+
+        <h3>2. Prompt Training &amp; Evaluasi Model A vs Model B (Split 70:15:15)</h3>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">Copy</button>Baca AGENTS.md lalu jalankan training ulang binary (Contact vs Independent) dengan split 70:15:15 di projects/m3-m2-experiments menggunakan train_ensemble_binary.py (--roi model_b --epochs 10 --train-ratio 0.70 --val-ratio 0.15), lalu bandingkan hasil Test Set Model B vs Model A dengan evaluate_ensemble_binary.py.</div>
+
+        <h3>3. Prompt Modifikasi Kode / Eksperimen Baru</h3>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">Copy</button>Saya ingin mengubah [jelaskan bagiannya, misal: learning rate / threshold triage gate / augmentasi] untuk eksperimen binary Contact vs Independent. Edit file terkait di projects/m3-m2-experiments, jalankan pytest tests -v, lalu rangkum perubahannya.</div>
+
+        <div class="callout">
+          <strong>Tips:</strong> Jika memakai <strong>Claude Code</strong>, jalankan <code>claude</code> dari dalam folder <code>ta3</code>. Jika memakai <strong>Antigravity</strong>, cukup <em>Open Folder</em> ke <code>ta3</code> — seluruh aturan dan path sudah otomatis terbaca dari <code>AGENTS.md</code>.
+        </div>
       </section>
     </main>
   </div>
